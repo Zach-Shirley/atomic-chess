@@ -1,0 +1,97 @@
+# Atomic Chess
+
+Chess where every capture is an explosion. Take a piece and everything around it goes up too, your own pieces included. Blow up the enemy king to win.
+
+**Live:** https://atomic-chess.vercel.app
+
+**Status:** Playable v1.0 (2026-12-03). Full atomic rules (checked against the reference perft counts), a bot that understands blasts, pass-and-play, an offline-installable app, and a phone layout.
+
+![A capture mid-explosion](docs/screenshots/blast.webp)
+
+**In short:** captures blow up the 3×3 area around them, pawns excepted. Get a blast next to the enemy king and you win on the spot.
+
+![Home screen](docs/screenshots/home.webp)
+
+![A game in progress](docs/screenshots/game.webp)
+
+<img src="docs/screenshots/phone-blast.webp" alt="Phone layout during an explosion" width="300" />
+
+## How to play
+
+1. **Captures explode.** When a piece captures, the capturing piece, the captured piece and every piece except pawns on the eight surrounding squares are destroyed. This hits both colours.
+2. **Blow up the king.** If an explosion destroys the enemy king, you win at once. Checkmate also wins. Stalemate is a draw.
+3. **Kings cannot capture.** A king would blow itself up. You may not make any capture that destroys your own king, even if it destroys theirs too.
+4. **Connected kings.** While the two kings stand next to each other, neither is in check, because capturing one would blow up the other. Kings may walk right up to each other, and this is a common way to escape.
+5. **Not check, still deadly.** An enemy capture next to your king would destroy it, but that threat is not check, and nothing forces you to deal with it. Look before you move.
+
+Everything else is ordinary chess: castling (not out of or through check), en passant (it explodes around the square the pawn lands on), promotion, and draws by repetition, the fifty-move rule and insufficient material.
+
+Modes: **Play a Bot** (Easy, Medium, Hard, as either colour) or **Pass & Play** on one device.
+
+## Run it locally
+
+```powershell
+npm install
+npm run dev        # http://127.0.0.1:5173
+npm test           # engine, perft, bot and Atomic rule tests
+npm run build      # type-check and build to dist/ (with the offline service worker)
+```
+
+Build for a sub-path (what the Foundry Arcade does): `npx vite build --base=/play/atomic-chess/`. You can also set `$env:BASE_PATH="/play/atomic-chess/"` before `npm run build`.
+
+## How it works
+
+The game was copied from the Foundry [chess starter](https://github.com/Zach-Shirley/chess-starter). It adds one variant file on top: [`src/variant/atomic.ts`](src/variant/atomic.ts).
+
+- `applyMove` plays the ordinary move, then `explode` removes the capturer and every adjacent non-pawn, along with any castling rights that died in the blast.
+- `pieceMoves` stops kings capturing. `isSquareAttacked` drops the king's attacks and returns false for a king next to the enemy king (connected kings).
+- `isLegal`:
+  - A move is illegal if it destroys your own king.
+  - It is legal if it destroys theirs.
+  - Otherwise your king must not be in check afterwards.
+  - Castling is checked step by step.
+- `outcome` declares the win when a king is gone. `evaluate` adds a small penalty for your own pieces crowding your king, since each one is a fuse.
+- The explosion flash and board shudder are CSS ([`src/theme/variant.css`](src/theme/variant.css)), driven by `squareClassName` in [`src/variant/ui.tsx`](src/variant/ui.tsx). Captures play a synthesised boom.
+
+## Verification
+
+- **Automated (`npm test`, 117 tests):** the starter's perft, rules and bot suites, plus 13 Atomic tests:
+  - **Perft from the start position:** 20, 400, 8,902, 197,326. These are the published atomic reference counts. Depth 4 differs from standard chess (197,281), so the explosions and the king rules are exercised.
+  - **Explosions:** the capturer and adjacent non-pawns are removed and pawns survive. En passant explodes around the landing square. Castling rights die with an exploded rook.
+  - **Kings:**
+    - Kings cannot capture.
+    - A capture that would destroy your own king is illegal.
+    - Destroying the enemy king wins, even while you are in check.
+    - Connected kings are not in check, and breaking contact onto an attacked line is illegal.
+    - Checkmate still wins.
+  - **Bot:** it blows up the king when it can, it does not leave its king in blast range, and bot-vs-bot games stay legal and plain JSON.
+- **Browser:**
+  - The starter's `npm run e2e` played a full UI game against the Hard bot.
+  - `node scripts/screenshots.mjs` played games at desktop and phone width with no console errors.
+  - A Claude Haiku browser tester played the live site. Results are in the session report.
+- **Not tested:** real phones and tablets, installing the app on iOS.
+
+## Known limitations
+
+- No online play yet. The engine is ready for it (see the chess starter's notes).
+- The bot is a general chess search with an atomic-aware evaluation. It finds blasts by searching, not from atomic opening theory.
+- Insufficient material uses the standard chess test. A few endings that are draws in atomic (or wins, because of explosions) are not special-cased.
+
+## Story
+
+Zach is building a family of chess variants for the Foundry Arcade, one repo per variant, all copied from a shared starter. Atomic Chess was built in one session on 2026-12-03, after Amnesia Chess.
+
+## AI assistance and Zach's role
+
+Built by Claude (Anthropic) coding agents working in Zach's Foundry workflow. Zach chose the variant and set the requirements: tests, a bot that plays the variant, a rules card, an offline app with a configurable base path, a browser play-test and the publication standard. The agent wrote the rules, tests, bot evaluation, effects and docs. An AI browser tester played the live build.
+
+## Attribution
+
+- **Atomic chess** is a traditional chess variant, played on internet chess servers since the 1990s. The rules here follow the common server rules. This app is an independent implementation.
+- Chess engine, bot, UI and art come from the Foundry chess starter. The renders are original three.js work, and the bot's evaluation tables come from Tomasz Michniewski's "Simplified Evaluation Function" (Chess Programming Wiki).
+- Fonts: Inter and Unbounded (SIL Open Font License), bundled via Fontsource.
+- Icons: Lucide (ISC License).
+
+## License
+
+None. All rights reserved; source is public to read.
