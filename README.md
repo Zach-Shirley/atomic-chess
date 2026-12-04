@@ -30,11 +30,12 @@ Modes: **Play a Bot** (Easy, Medium, Hard, as either colour) or **Pass & Play** 
 
 ## Move list, review and polish (v1.3)
 
-- **Review any move.** Click a move in the list, or use the ← and → keys, to see the board as it stood then. Escape or "Back to the game" returns to the live position. You can't move while looking back.
+- **Review any move.** Click a move in the list, or use the ← and → keys (each step is one move by one side), to see the board as it stood then. Escape or "Back to the game" returns to the live position. You can't move while looking back.
 - **Undo** takes back your last move, and against the bot it takes back the bot's reply too.
 - **Rules overlay.** The rules open by themselves on your first visit. After that, press ? or tap Rules.
 - **Captured pieces.** Each player bar shows the enemy pieces that are gone, including those blown up in a blast, and the material lead.
 - **Sound and motion.** There are soft clicks for picking up a piece and for undo, and the newest move and freshly captured pieces animate in. All motion respects reduced-motion settings.
+- **Final play-test (v1.3, 2026-12-04):** a Claude Haiku tester played the GitHub Pages build. Against Medium, it confirmed the rules open on the first game and stay closed after reload. A blast that took a knight and rook counted correctly in the captured strip. Review, the arrow keys, Escape, undo of both plies and phone width all worked, and no move was possible while looking back. Its finding: its "?" key arrived as Shift+/, so that now opens the rules too.
 
 ## Run it locally
 
