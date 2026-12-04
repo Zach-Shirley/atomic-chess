@@ -116,3 +116,16 @@ describe("bot", () => {
     expect(state.moveLog.length).toBeGreaterThan(4);
   }, 60_000);
 });
+
+describe("captured pieces in the player bars", () => {
+  it("counts every piece an explosion destroys, not only the one taken", async () => {
+    const { piecesLost } = await import("../src/captures");
+    // 1.e4 d5 2.Bb5+ Bd7 3.Bxd7: the blast on d7 also destroys the queen on d8 (and the king,
+    // which ends the game). The log names only the bishop taken; the strip must count both.
+    let s = engine.createInitialState();
+    for (const id of ["e2e4", "d7d5", "f1b5", "c8d7", "b5d7"]) s = engine.apply(s, id);
+    const lost = piecesLost(s.board, "black");
+    expect(lost.length).toBeGreaterThan(1);
+    expect(lost).toContain("queen");
+  });
+});

@@ -1,14 +1,16 @@
-import { getMaterial, opponentOf, type PieceKind, type Player, type PlayerView } from "../game";
+import { opponentOf, type PieceKind, type Player, type PlayerView } from "../game";
+import { materialChange, piecesLost } from "../captures";
 import { pieceSprite } from "./PieceToken";
 
 const ORDER: PieceKind[] = ["queen", "rook", "bishop", "knight", "pawn"];
 
+
 // Row beside a player's name: the enemy pieces they have taken, plus "+N" when ahead on material.
 export function MaterialStrip({ view, player }: { view: PlayerView; player: Player }) {
-  const { score, captured } = getMaterial(view.board, view.moveLog);
   const enemy = opponentOf(player);
-  const lead = score[player] - score[enemy];
-  const taken = captured[player];
+  // Material gained or lost since the start, so an uneven start is not shown as a lead.
+  const lead = materialChange(view.board, player) - materialChange(view.board, enemy);
+  const taken = piecesLost(view.board, enemy);
   if (taken.length === 0 && lead <= 0) return null;
 
   const summary = ORDER.map((kind) => {

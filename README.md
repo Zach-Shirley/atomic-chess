@@ -28,6 +28,14 @@ Everything else is ordinary chess: castling (not out of or through check), en pa
 
 Modes: **Play a Bot** (Easy, Medium, Hard, as either colour) or **Pass & Play** on one device.
 
+## Move list, review and polish (v1.3)
+
+- **Review any move.** Click a move in the list, or use the ← and → keys, to see the board as it stood then. Escape or "Back to the game" returns to the live position. You can't move while looking back.
+- **Undo** takes back your last move, and against the bot it takes back the bot's reply too.
+- **Rules overlay.** The rules open by themselves on your first visit. After that, press ? or tap Rules.
+- **Captured pieces.** Each player bar shows the enemy pieces that are gone, including those blown up in a blast, and the material lead.
+- **Sound and motion.** There are soft clicks for picking up a piece and for undo, and the newest move and freshly captured pieces animate in. All motion respects reduced-motion settings.
+
 ## Run it locally
 
 ```powershell
