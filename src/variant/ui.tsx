@@ -2,7 +2,7 @@
 // generic board cannot express (a status badge on a piece, a highlighted goal square, an extra
 // info panel). Leave a field out to get nothing.
 import type { ReactNode } from "react";
-import { engine, opponentOf, type Board, type GameState, type Piece, type Player, type PlayerView, type Square } from "../game";
+import { engine, opponentOf, squareName, type Board, type GameState, type Piece, type Player, type PlayerView, type Square } from "../game";
 import { blastThreats } from "./atomic";
 
 export type VariantUi = {
@@ -44,6 +44,20 @@ export const VARIANT_UI: VariantUi = {
           ? "king-in-danger"
           : "";
     return [warn, explosionClass(view, square)].filter(Boolean).join(" ");
+  },
+
+  // The same warning in words, so it does not rely on colour alone.
+  panel(state, view, viewer) {
+    if (state.status.phase !== "playing" || (viewer && viewer !== state.currentPlayer)) return null;
+    const threat = danger(view);
+    if (!threat.squares.length) return null;
+    const names = threat.squares.map(squareName);
+    const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}` : names[0];
+    return (
+      <p className="blast-warning" role="status">
+        Blast danger: an enemy capture on {list} would blow up your king. That is not check, so nothing forces you to stop it.
+      </p>
+    );
   }
 };
 

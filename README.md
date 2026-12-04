@@ -4,7 +4,7 @@ Chess where every capture is an explosion. Take a piece and everything around it
 
 **Live:** https://atomic-chess-game.vercel.app
 
-**Status:** Playable v1.0 (2026-12-03). Full atomic rules (checked against the reference perft counts), a bot that understands blasts, pass-and-play, an offline-installable app, and a phone layout.
+**Status:** v1.1 (2026-12-04). Full atomic rules (checked against the reference perft counts), a bot that understands blasts, pass-and-play, an offline-installable app, and a phone layout.
 
 ![A capture mid-explosion](docs/screenshots/blast.webp)
 
@@ -22,7 +22,7 @@ Chess where every capture is an explosion. Take a piece and everything around it
 2. **Blow up the king.** If an explosion destroys the enemy king, you win at once. Checkmate also wins. Stalemate is a draw.
 3. **Kings cannot capture.** A king would blow itself up. You may not make any capture that destroys your own king, even if it destroys theirs too.
 4. **Connected kings.** While the two kings stand next to each other, neither is in check, because capturing one would blow up the other. Kings may walk right up to each other, and this is a common way to escape.
-5. **Not check, still deadly.** An enemy capture next to your king would destroy it, but that threat is not check, and nothing forces you to deal with it. On your turn, the squares where your opponent could set off such a blast pulse amber, and your king gets a dashed ring.
+5. **Not check, still deadly.** An enemy capture next to your king would destroy it, but that threat is not check, and nothing forces you to deal with it. On your turn, the squares where your opponent could set off such a blast pulse amber, your king gets a dashed ring, and the side panel names the squares.
 
 Everything else is ordinary chess: castling (not out of or through check), en passant (it explodes around the square the pawn lands on), promotion, and draws by repetition, the fifty-move rule and insufficient material.
 
@@ -51,7 +51,8 @@ The game was copied from the Foundry [chess starter](https://github.com/Zach-Shi
   - Otherwise your king must not be in check afterwards.
   - Castling is checked step by step.
 - `outcome` declares the win when a king is gone. `evaluate` adds a small penalty for your own pieces crowding your king, since each one is a fuse.
-- `blastThreats` finds the opponent's captures that would explode your king. The UI marks them amber.
+- `blastThreats` finds the opponent's captures that would explode your king. The UI marks them amber and names them in the side panel.
+- **The bot** (`src/bot.ts`) is an iterative-deepening alpha-beta search with quiescence. v1.1 added a transposition table, killer moves, a history score and principal variation search, so it reaches deeper in the same time. In an 8-game match at 0.3 s a move, the v1.1 search beat the v1.0 search 7–1.
 - The explosion flash and board shudder are CSS ([`src/theme/variant.css`](src/theme/variant.css)), driven by `squareClassName` in [`src/variant/ui.tsx`](src/variant/ui.tsx). Captures play a synthesised boom.
 
 ## Verification
@@ -75,6 +76,10 @@ The game was copied from the Foundry [chess starter](https://github.com/Zach-Shi
     - It checked six explosions against the page before and after each one: capturer, captured piece and adjacent non-pawns gone, adjacent pawns kept, a non-adjacent rook untouched.
     - It found the rules card readable, played at phone width, and saw no console errors.
     - Both of its losses came from missing an enemy capture next to its own king, which led to the blast-danger warning.
+- **Second play-test (v1.1, 2026-12-04):** a Claude Haiku tester played the live site again, against Hard and Medium, at desktop and phone width. It found no rule bugs: every explosion it checked was right, and Hard found a one-move king explosion at once. Its findings led to these fixes:
+  - On a phone the rules card was taller than the screen. Dialogs now scroll inside the screen.
+  - It wanted the blast-danger warning in words as well as colour. The side panel now names the squares.
+  - The "+N" material badge now says what it measures.
 - **Not tested:** real phones and tablets, installing the app on iOS.
 
 ## Known limitations
