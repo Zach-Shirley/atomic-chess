@@ -2,7 +2,7 @@
 
 Chess where every capture is an explosion. Take a piece and everything around it goes up too, your own pieces included. Blow up the enemy king to win.
 
-**Live:** https://atomic-chess.vercel.app
+**Live:** https://atomic-chess-game.vercel.app
 
 **Status:** Playable v1.0 (2026-12-03). Full atomic rules (checked against the reference perft counts), a bot that understands blasts, pass-and-play, an offline-installable app, and a phone layout.
 
@@ -22,7 +22,7 @@ Chess where every capture is an explosion. Take a piece and everything around it
 2. **Blow up the king.** If an explosion destroys the enemy king, you win at once. Checkmate also wins. Stalemate is a draw.
 3. **Kings cannot capture.** A king would blow itself up. You may not make any capture that destroys your own king, even if it destroys theirs too.
 4. **Connected kings.** While the two kings stand next to each other, neither is in check, because capturing one would blow up the other. Kings may walk right up to each other, and this is a common way to escape.
-5. **Not check, still deadly.** An enemy capture next to your king would destroy it, but that threat is not check, and nothing forces you to deal with it. Look before you move.
+5. **Not check, still deadly.** An enemy capture next to your king would destroy it, but that threat is not check, and nothing forces you to deal with it. On your turn, the squares where your opponent could set off such a blast pulse amber, and your king gets a dashed ring.
 
 Everything else is ordinary chess: castling (not out of or through check), en passant (it explodes around the square the pawn lands on), promotion, and draws by repetition, the fifty-move rule and insufficient material.
 
@@ -51,11 +51,12 @@ The game was copied from the Foundry [chess starter](https://github.com/Zach-Shi
   - Otherwise your king must not be in check afterwards.
   - Castling is checked step by step.
 - `outcome` declares the win when a king is gone. `evaluate` adds a small penalty for your own pieces crowding your king, since each one is a fuse.
+- `blastThreats` finds the opponent's captures that would explode your king. The UI marks them amber.
 - The explosion flash and board shudder are CSS ([`src/theme/variant.css`](src/theme/variant.css)), driven by `squareClassName` in [`src/variant/ui.tsx`](src/variant/ui.tsx). Captures play a synthesised boom.
 
 ## Verification
 
-- **Automated (`npm test`, 117 tests):** the starter's perft, rules and bot suites, plus 13 Atomic tests:
+- **Automated (`npm test`, 118 tests):** the starter's perft, rules and bot suites, plus 14 Atomic tests:
   - **Perft from the start position:** 20, 400, 8,902, 197,326. These are the published atomic reference counts. Depth 4 differs from standard chess (197,281), so the explosions and the king rules are exercised.
   - **Explosions:** the capturer and adjacent non-pawns are removed and pawns survive. En passant explodes around the landing square. Castling rights die with an exploded rook.
   - **Kings:**
@@ -64,11 +65,16 @@ The game was copied from the Foundry [chess starter](https://github.com/Zach-Shi
     - Destroying the enemy king wins, even while you are in check.
     - Connected kings are not in check, and breaking contact onto an attacked line is illegal.
     - Checkmate still wins.
+  - **Blast-danger warning:** it finds the opponent's capture next to your king.
   - **Bot:** it blows up the king when it can, it does not leave its king in blast range, and bot-vs-bot games stay legal and plain JSON.
 - **Browser:**
   - The starter's `npm run e2e` played a full UI game against the Hard bot.
   - `node scripts/screenshots.mjs` played games at desktop and phone width with no console errors.
-  - A Claude Haiku browser tester played the live site. Results are in the session report.
+  - A Claude Haiku browser tester played the live site and found no bugs:
+    - It played three games against the Easy bot: two lost to a king explosion, one won by exploding the bot's king.
+    - It checked six explosions against the page before and after each one: capturer, captured piece and adjacent non-pawns gone, adjacent pawns kept, a non-adjacent rook untouched.
+    - It found the rules card readable, played at phone width, and saw no console errors.
+    - Both of its losses came from missing an enemy capture next to its own king, which led to the blast-danger warning.
 - **Not tested:** real phones and tablets, installing the app on iOS.
 
 ## Known limitations

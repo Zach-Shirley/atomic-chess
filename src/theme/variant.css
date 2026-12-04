@@ -75,3 +75,34 @@
     animation-duration: 0.01s !important;
   }
 }
+
+/* Blast danger: a capture the opponent could make next to your king. Not check, but deadly. */
+.blast-danger::before,
+.king-in-danger::before {
+  position: absolute;
+  inset: 6%;
+  z-index: 1;
+  content: "";
+  pointer-events: none;
+  border-radius: 24%;
+  border: 2px solid rgba(255, 170, 40, 0.85);
+  box-shadow: 0 0 12px rgba(255, 150, 30, 0.55), inset 0 0 10px rgba(255, 150, 30, 0.35);
+  animation: danger-pulse 1.4s ease-in-out infinite;
+}
+
+.king-in-danger::before {
+  border-style: dashed;
+  border-color: rgba(255, 110, 40, 0.9);
+}
+
+@keyframes danger-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blast-danger::before,
+  .king-in-danger::before {
+    animation: none;
+  }
+}

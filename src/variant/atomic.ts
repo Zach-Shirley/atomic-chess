@@ -74,6 +74,23 @@ export function explode(state: GameState, move: Move): GameState {
 
 const kingOf = (state: GameState, player: Player) => findKind(state.board, player, "king");
 
+// Captures the opponent could make right now whose explosion would destroy `player`'s king.
+// Not check (nothing forces you to answer), so the UI shows them as a warning.
+export function blastThreats(state: GameState, player: Player, std: StdRules): Square[] {
+  const king = kingOf(state, player);
+  if (!king) return [];
+  const enemy = opponentOf(player);
+  const probe = { ...state, currentPlayer: enemy, enPassant: state.currentPlayer === enemy ? state.enPassant : null };
+  const out: Square[] = [];
+  for (const move of std.legalMoves(probe, enemy)) {
+    if (!move.captures.length) continue;
+    // A capture on the king itself is ordinary check; this is the blast from next door.
+    const hitsKing = adjacent(move.to, king);
+    if (hitsKing && !out.some((sq) => sq.row === move.to.row && sq.col === move.to.col)) out.push(move.to);
+  }
+  return out;
+}
+
 // Own non-pawn pieces next to a king: each one is a fuse an enemy capture can light.
 function fuses(board: Board, king: Square | null): number {
   if (!king) return 0;
@@ -107,7 +124,7 @@ export const atomicChess = defineVariant({
     },
     {
       title: "Not check, still deadly",
-      text: "A capture next to your king destroys it, but that threat is not check, and nothing forces you to deal with it. Look before you move."
+      text: "A capture next to your king destroys it, but that threat is not check, and nothing forces you to deal with it. Squares where your opponent could set off such a blast pulse amber on your turn. The bot sees these threats too."
     }
   ],
   credit:

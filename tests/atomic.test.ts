@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { chooseBotMove } from "../src/bot";
 import { createEngine, getPieceAt, parseSquare, type GameState } from "../src/engine";
-import { atomicChess } from "../src/variant/atomic";
+import { atomicChess, blastThreats } from "../src/variant/atomic";
 
 const engine = createEngine(atomicChess);
 const ids = (s: GameState) => engine.legalMoves(s).map((m) => m.id);
@@ -69,6 +69,15 @@ describe("kings", () => {
     // (With the white king near, ...Kg7 would escape by connecting kings. Here nothing helps.)
     const s = engine.apply(engine.fromFen("6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1"), "a1a8");
     expect(s.status).toMatchObject({ phase: "won", winner: "white", reason: "checkmate" });
+  });
+});
+
+describe("blast danger warning", () => {
+  it("finds captures the opponent could make next to your king", () => {
+    // Black's queen can take d2, next to White's king on e1 (the Haiku tester's losing pattern).
+    const s = engine.fromFen("rnb1kbnr/pppp1ppp/8/4p3/7q/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
+    expect(blastThreats(s, "white", engine.std).map((q) => `${q.row},${q.col}`).sort()).toEqual(["6,5"]);
+    expect(blastThreats(engine.createInitialState(), "white", engine.std)).toEqual([]);
   });
 });
 

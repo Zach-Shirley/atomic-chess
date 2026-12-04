@@ -2,7 +2,8 @@
 // generic board cannot express (a status badge on a piece, a highlighted goal square, an extra
 // info panel). Leave a field out to get nothing.
 import type { ReactNode } from "react";
-import type { GameState, Piece, Player, PlayerView, Square } from "../engine";
+import { engine, opponentOf, type Board, type GameState, type Piece, type Player, type PlayerView, type Square } from "../game";
+import { blastThreats } from "./atomic";
 
 export type VariantUi = {
   // A small marker drawn over a piece (e.g. a cooldown number).
@@ -13,16 +14,47 @@ export type VariantUi = {
   panel?: (state: GameState, view: PlayerView, viewer: Player | null) => ReactNode;
 };
 
-// Atomic Chess: the last capture flashes as an explosion over its square and the eight around
-// it. Two alternating class names restart the animation even when two blasts hit one square.
+// Atomic Chess: blast danger warnings and the explosion of the last capture.
+
+// Blast danger for the side to move, worked out once per board.
+const dangerCache = new WeakMap<Board, { king: Square | null; squares: Square[] }>();
+function danger(view: PlayerView) {
+  const cached = dangerCache.get(view.board);
+  if (cached) return cached;
+  const last = view.moveLog[view.moveLog.length - 1];
+  const toMove: Player = last ? opponentOf(last.player) : "white";
+  const state = { ...engine.createInitialState(), board: view.board, currentPlayer: toMove, enPassant: null };
+  const squares = blastThreats(state, toMove, engine.std);
+  let king: Square | null = null;
+  view.board.forEach((row, r) => row.forEach((p, c) => {
+    if (p && p.kind === "king" && p.player === toMove) king = { row: r, col: c };
+  }));
+  const result = { king: squares.length ? king : null, squares };
+  dangerCache.set(view.board, result);
+  return result;
+}
+
 export const VARIANT_UI: VariantUi = {
   squareClassName(view, square) {
-    const last = view.moveLog[view.moveLog.length - 1];
-    if (!last || !last.captured.length || !last.to) return "";
-    const dr = Math.abs(square.row - last.to.row);
-    const dc = Math.abs(square.col - last.to.col);
-    if (dr > 1 || dc > 1) return "";
-    const phase = view.moveLog.length % 2 ? "a" : "b";
-    return dr === 0 && dc === 0 ? `blast-center blast-${phase}` : `blast-ring blast-${phase}`;
+    const threat = danger(view);
+    const warn =
+      threat.squares.some((s) => s.row === square.row && s.col === square.col)
+        ? "blast-danger"
+        : threat.king && threat.king.row === square.row && threat.king.col === square.col
+          ? "king-in-danger"
+          : "";
+    return [warn, explosionClass(view, square)].filter(Boolean).join(" ");
   }
 };
+
+// The last capture flashes as an explosion over its square and the eight around it. Two
+// alternating class names restart the animation even when two blasts hit one square.
+function explosionClass(view: PlayerView, square: Square): string {
+  const last = view.moveLog[view.moveLog.length - 1];
+  if (!last || !last.captured.length || !last.to) return "";
+  const dr = Math.abs(square.row - last.to.row);
+  const dc = Math.abs(square.col - last.to.col);
+  if (dr > 1 || dc > 1) return "";
+  const phase = view.moveLog.length % 2 ? "a" : "b";
+  return dr === 0 && dc === 0 ? `blast-center blast-${phase}` : `blast-ring blast-${phase}`;
+}
