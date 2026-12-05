@@ -1053,3 +1053,18 @@ button.move-part.reviewed {
     animation: none;
   }
 }
+
+.result-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 12px;
+  gap: 4px 14px;
+  color: var(--text-soft);
+  font-size: 0.8rem;
+}
+
+.result-stats strong {
+  color: var(--text);
+  font-weight: 800;
+}
