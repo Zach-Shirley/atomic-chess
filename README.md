@@ -26,7 +26,7 @@ Chess where every capture is an explosion. Take a piece and everything around it
 
 Everything else is ordinary chess: castling (not out of or through check), en passant (it explodes around the square the pawn lands on), promotion, and draws by repetition, the fifty-move rule and insufficient material.
 
-Modes: **Play a Bot** (Easy, Medium, Hard, as either colour) or **Pass & Play** on one device.
+Modes: **Play a Bot** (Easy, Medium, Hard, Expert, as either colour) or **Pass & Play** on one device.
 
 ## Move list, review and polish (v1.3)
 
@@ -36,6 +36,11 @@ Modes: **Play a Bot** (Easy, Medium, Hard, as either colour) or **Pass & Play** 
 - **Captured pieces.** Each player bar shows the enemy pieces that are gone, including those blown up in a blast, and the material lead.
 - **Sound and motion.** There are soft clicks for picking up a piece and for undo, and the newest move and freshly captured pieces animate in. All motion respects reduced-motion settings.
 - **Final play-test (v1.3, 2026-12-04):** a Claude Haiku tester played the GitHub Pages build. Against Medium, it confirmed the rules open on the first game and stay closed after reload. A blast that took a knight and rook counted correctly in the captured strip. Review, the arrow keys, Escape, undo of both plies and phone width all worked, and no move was possible while looking back. Its finding: its "?" key arrived as Shift+/, so that now opens the rules too.
+
+## Hints and Expert (v1.4)
+
+- **Hint** (button or H) asks the Hard bot for a move and marks it with a teal ring on the piece and a pulsing target. The status line names the move, and the button counts how many hints you've used.
+- **Expert** is a fourth bot level. It thinks about three seconds a move and searches deeper than Hard. The difficulty picker is now a 2×2 grid.
 
 ## Run it locally
 
