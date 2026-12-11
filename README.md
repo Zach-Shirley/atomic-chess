@@ -43,6 +43,11 @@ Modes: **Play a Bot** (Easy, Medium, Hard, Expert, as either colour) or **Pass &
 - **Expert** is a fourth bot level. It thinks about three seconds a move and searches deeper than Hard. The difficulty picker is now a 2×2 grid.
 - **Live play-test (v1.4, 2026-12-04):** a Claude Haiku tester played two short games against Expert on the live site. Hints, the H key, the disabled Hint button during the bot's turn and the four-level picker all worked, with no console errors. Both games ended in a king explosion around move 5, so later play was not covered.
 
+## v1.6
+
+- On phones, a long row of captured pieces no longer stretches the page past the screen (it pushed the result buttons out of reach).
+- Long games keep saving: the saved game is several times smaller, so it no longer outgrows the browser's storage.
+
 ## Quality pass (v1.5)
 
 - **After the game:** the result shows moves played, hints used and pieces lost, and **Review game** steps through it from the start. The review controls have ‹ › buttons for phones and no longer cover the board.
