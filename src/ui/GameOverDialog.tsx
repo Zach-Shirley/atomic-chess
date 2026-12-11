@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { engine, getMaterial, playerName, type GameState, type Player } from "../game";
+import { piecesLost } from "../captures";
 import { Modal } from "./Modal";
 import { pieceSprite } from "./PieceToken";
 
@@ -31,7 +32,10 @@ export function GameOverDialog({
   state,
   you,
   actions,
-  note
+  note,
+  hintsUsed = 0,
+  onReview,
+  suppressed = false
 }: {
   state: GameState;
   // The local player's side, or null in pass-and-play where both sides share the screen.
@@ -39,6 +43,11 @@ export function GameOverDialog({
   // The first action is the primary button.
   actions: GameOverAction[];
   note?: ReactNode;
+  hintsUsed?: number;
+  // Closes the dialog and steps into move review from the start.
+  onReview?: () => void;
+  // Another dialog is open: hide without forgetting that the player closed this one.
+  suppressed?: boolean;
 }) {
   const [dismissed, setDismissed] = useState(false);
   const isOver = state.status.phase !== "playing";
@@ -48,7 +57,7 @@ export function GameOverDialog({
     if (!isOver) setDismissed(false);
   }, [isOver]);
 
-  if (state.status.phase === "playing" || dismissed) return null;
+  if (state.status.phase === "playing" || dismissed || suppressed) return null;
 
   const winner = state.status.phase === "won" ? state.status.winner : null;
   const lost = you !== null && winner !== null && winner !== you;
@@ -56,6 +65,9 @@ export function GameOverDialog({
   // The game is over, so everything is revealed.
   const full = engine.view(state, null);
   const { score } = getMaterial(full.board, full.moveLog);
+  const fullMoves = Math.ceil(full.moveLog.length / 2);
+  const lostWhite = piecesLost(full.board, "white").length;
+  const lostBlack = piecesLost(full.board, "black").length;
 
   return (
     <Modal title={resultTitle(state, you)} description={state.status.message} onClose={() => setDismissed(true)} tone={tone}>
@@ -67,6 +79,16 @@ export function GameOverDialog({
             <span>{playerName(side)} material</span>
           </div>
         ))}
+      </div>
+      <div className="result-stats" aria-label="Game statistics">
+        <span>
+          <strong>{fullMoves}</strong> {fullMoves === 1 ? "move" : "moves"}
+        </span>
+        <span>
+          <strong>{hintsUsed}</strong> {hintsUsed === 1 ? "hint" : "hints"}
+        </span>
+        <span>White lost <strong>{lostWhite}</strong></span>
+        <span>Black lost <strong>{lostBlack}</strong></span>
       </div>
       {note ? <p className="game-over-note">{note}</p> : null}
       <div className="game-over-actions">
@@ -82,6 +104,18 @@ export function GameOverDialog({
             {action.label}
           </button>
         ))}
+        {onReview ? (
+          <button
+            className="button secondary"
+            type="button"
+            onClick={() => {
+              setDismissed(true);
+              onReview();
+            }}
+          >
+            Review game
+          </button>
+        ) : null}
         <button className="button ghost" type="button" onClick={() => setDismissed(true)}>
           View board
         </button>

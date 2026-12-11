@@ -41,7 +41,14 @@ Modes: **Play a Bot** (Easy, Medium, Hard, Expert, as either colour) or **Pass &
 
 - **Hint** (button or H) asks the Hard bot for a move and marks it with a teal ring on the piece and a pulsing target. The status line names the move, and the button counts how many hints you've used.
 - **Expert** is a fourth bot level. It thinks about three seconds a move and searches deeper than Hard. The difficulty picker is now a 2×2 grid.
-- **Live play-test (v1.4, 2026-12-04):** Claude Haiku testers played the GitHub Pages build against Expert. Hints appeared within about four seconds, every hinted move was accepted, the H key and the disabled state during the bot's turn and review both worked, Expert replied in under three seconds, and the console stayed clean. They found no bugs.
+- **Live play-test (v1.4, 2026-12-04):** a Claude Haiku tester played two short games against Expert on the live site. Hints, the H key, the disabled Hint button during the bot's turn and the four-level picker all worked, with no console errors. Both games ended in a king explosion around move 5, so later play was not covered.
+
+## Quality pass (v1.5)
+
+- **After the game:** the result shows moves played, hints used and pieces lost, and **Review game** steps through it from the start. The review controls have ‹ › buttons for phones and no longer cover the board.
+- **Phones held sideways:** the board fits the screen with the panel beside it, and the rules and result scroll with **Got it** always in reach. Before this, the first-game rules ran off a sideways phone and could not be closed by tapping.
+- **Saves:** the browser's Back and Forward return to your game, and the hint count survives a reload.
+- **Fixes:** opening the rules after a game no longer brings the result back, and a bot worker that fails to load no longer hangs the game.
 
 ## Run it locally
 
